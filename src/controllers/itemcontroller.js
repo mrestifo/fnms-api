@@ -35,14 +35,13 @@ exports.getSingleItemSchema =
   summary: 'Retrieve all information for a specific item',
   params: {
     type: 'object',
-    path: 'in',
-    name: 'id',
     properties: {
       id: {
         type: 'string',
         description: 'item id'
       }
-    }
+    },
+    required: ['id']
   },
   response: {
     200: {
@@ -97,7 +96,7 @@ exports.updateItem = async (req, reply) => {
     const id = req.params.id
     const item = req.body
     const { ...updateData } = item
-    const update = await Item.findByIdAndUpdate(id, updateData, { new: true })
+    const update = await Item.findByIdAndUpdate(id, updateData, { returnDocument: 'after', runValidators: true })
     return update
   } catch (err) {
     throw boom.boomify(err)
@@ -108,7 +107,7 @@ exports.updateItem = async (req, reply) => {
 exports.deleteItem = async (req, reply) => {
   try {
     const id = req.params.id
-    const item = await Item.findByIdAndRemove(id)
+    const item = await Item.findByIdAndDelete(id)
     return item;
   } catch (err) {
     throw boom.boomify(err)
