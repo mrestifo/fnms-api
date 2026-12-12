@@ -9,16 +9,8 @@ const fastify = require('fastify')({
 // Import Swagger Options
 const swagger = require('./src/config/swagger')
 
-// Register Swagger
-fastify.register(require('fastify-swagger'), swagger.options)
-
 // Declare routes
 const routes = require('./src/routes');
-
-// Initialize Routes with Fastify
-routes.forEach((route, index) => {
-    fastify.route(route)
-})
 
 // Require external modules
 const mongoose = require('mongoose')
@@ -29,13 +21,10 @@ const connectdb = async () => {
     const uri = process.env.MONGODB_URI || 'mongodb://localhost/testdb';
 
     // Mongoose Connection Options
+    // Note: useNewUrlParser / useUnifiedTopology were removed in
+    // Mongoose 6+ (always on) and are no longer valid options.
     const options = {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-        //useCreateIndex: true, 
-        //useFindAndModify: false,
         autoIndex: false, // Don't build indexes
-        //poolSize: 10, // Maintain up to 10 socket connections
         serverSelectionTimeoutMS: 5000, // Keep trying to send operations for 5 seconds
         socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
         family: 4 // Use IPv4, skip trying IPv6
@@ -55,12 +44,26 @@ const connectdb = async () => {
 // Run the server!
 const start = async () => {
     try {
+        // Register Swagger (spec generation) and Swagger UI.
+        // @fastify/swagger must be registered — and awaited — before
+        // any routes, otherwise Fastify 5 loads the plugin after the
+        // routes are added and they are missing from the spec.
+        await fastify.register(require('@fastify/swagger'), swagger.options)
+        await fastify.register(require('@fastify/swagger-ui'), {
+            routePrefix: '/documentation'
+        })
+
+        // Initialize Routes with Fastify
+        routes.forEach((route, index) => {
+            fastify.route(route)
+        })
 
         //Connect to database
         await connectdb();
 
         //Start fastify server
-        await fastify.listen(process.env.PORT||3000, '0.0.0.0');
+        // Fastify 5 only accepts the options-object form of listen()
+        await fastify.listen({ port: Number(process.env.PORT) || 3000, host: '0.0.0.0' });
 
         //Initialize Swagger documentation
         await fastify.swagger();
