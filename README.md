@@ -1,10 +1,152 @@
 # fnms-api
-A fast boilerplate REST APIs with Node.js, MongoDB, Fastify and Swagger.
 
-Building, learning, and making a foundation to get you going quickly.
+A showcase **Fastify + Node.js + MongoDB + Swagger** API starter template.
 
-# Setup .ENV file
-Here are the variables to define in your .ENV file:
+Originally built as a showcase project to help build an API quickly when
+one is needed — clone it, rename the example `Item` resource to your own
+domain, and you have auth, validation, docs, tests, Docker, and CI already
+wired up.
 
-    MONGODB_URI=<mongo db uri>
-    PORT=<specify port>
+## Stack
+
+| Piece | Version |
+| --- | --- |
+| Node.js | >= 20.19 |
+| Fastify | 5.x |
+| Mongoose / MongoDB | 9.x |
+| OpenAPI docs | `@fastify/swagger` 9.x + `@fastify/swagger-ui` 6.x at `/documentation` |
+| Auth | `@fastify/jwt` bearer tokens, passwords hashed with Node `scrypt` |
+| Hardening | `@fastify/helmet`, `@fastify/cors` |
+| Tests | Node's built-in `node:test` + `fastify.inject()` — no test database needed |
+| CI | GitHub Actions, Node 20 + 22 |
+
+## Quick start
+
+```bash
+git clone https://github.com/mrestifo/fnms-api.git
+cd fnms-api
+cp .env.example .env        # set JWT_SECRET, MONGODB_URI
+npm install
+npm run dev                 # nodemon, http://localhost:3000
+```
+
+Then open the interactive docs:
+
+- API docs: http://localhost:3000/documentation
+- Health: http://localhost:3000/health
+
+You need a MongoDB running at `MONGODB_URI` for the data routes
+(`mongodb://localhost:27017/fnms-api` by default). Health, docs, and the
+test suite do not need a database.
+
+## Docker
+
+```bash
+docker build -t fnms-api .
+docker run --rm -p 3000:3000 \
+  -e MONGODB_URI=mongodb://host.docker.internal:27017/fnms-api \
+  -e JWT_SECRET=change-me-to-a-long-random-secret \
+  fnms-api
+```
+
+## Environment
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `PORT` | `3000` | |
+| `HOST` | `0.0.0.0` | |
+| `MONGODB_URI` | `mongodb://localhost:27017/fnms-api` | |
+| `JWT_SECRET` | dev-only fallback | **Required in production** — the app refuses to start without it |
+| `NODE_ENV` | `development` | Set to `production` when deployed |
+| `LOG_LEVEL` | `info` | Fastify / pino level |
+
+See `.env.example`.
+
+## API
+
+Reads are public. Writes require a bearer token.
+
+| Method | Route | Auth | Description |
+| --- | --- | --- | --- |
+| GET | `/` | — | Service index |
+| GET | `/health` | — | Health check |
+| POST | `/api/v1/auth/register` | — | Register `{ name?, email, password }`, returns a token |
+| POST | `/api/v1/auth/login` | — | Log in `{ email, password }`, returns a token |
+| GET | `/api/v1/auth/me` | Bearer | Current user from the token |
+| GET | `/api/v1/items` | — | List items (example resource) |
+| GET | `/api/v1/items/:id` | — | Get one item |
+| POST | `/api/v1/items` | Bearer | Create an item |
+| PUT | `/api/v1/items/:id` | Bearer | Update an item |
+| DELETE | `/api/v1/items/:id` | Bearer | Delete an item |
+
+Example:
+
+```bash
+TOKEN=$(curl -s -X POST localhost:3000/api/v1/auth/register \
+  -H 'content-type: application/json' \
+  -d '{"name":"Mike","email":"mike@example.com","password":"correct horse battery staple"}' \
+  | python3 -c 'import sys, json; print(json.load(sys.stdin)["token"])')
+
+curl -X POST localhost:3000/api/v1/items \
+  -H 'content-type: application/json' \
+  -H "authorization: Bearer $TOKEN" \
+  -d '{"title":"Item 01","age":21}'
+```
+
+Request bodies and params are validated with JSON Schema (Fastify 5
+requires full schemas), and those same schemas generate the OpenAPI docs.
+
+## Project structure
+
+```
+server.js                  entry point: connect MongoDB, then listen
+src/
+  app.js                   buildApp() factory — testable, no DB / port
+  config/
+    env.js                 environment config, fail-fast in production
+    swagger.js             OpenAPI 3.0 configuration
+  controllers/
+    authcontroller.js      register / login / me
+    itemcontroller.js      example resource — replace with your domain
+  models/
+    user/                  User model (email + passwordHash)
+    item/                  example Item model
+    itemschema/            example Item schema fields
+  routes/
+    index.js               route definitions + validation schemas
+  utils/
+    password.js            scrypt hash / verify, no native dependency
+test/
+  app.test.js              health, docs, auth guard, validation, 404
+  password.test.js         hash round-trip
+.github/workflows/ci.yml   npm ci + check + test on Node 20 and 22
+Dockerfile                 node:22-alpine, healthcheck on /health
+```
+
+The key design choice is `src/app.js` vs `server.js`: `buildApp()` returns
+a Fastify instance without connecting to MongoDB or listening, so tests
+use `fastify.inject()` in-process and CI needs no database.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm start` | Run the server |
+| `npm run dev` | Run with nodemon |
+| `npm test` | Run the `node:test` suite |
+| `npm run check` | Syntax-check the main source files |
+
+## Make it yours
+
+1. Rename `Item` to your resource in `src/models/`, `src/controllers/`,
+   and `src/routes/index.js` — or copy that pattern for each new resource.
+2. Adjust the validation schemas in `src/routes/index.js`; the docs update
+   themselves.
+3. Set a real `JWT_SECRET` and `MONGODB_URI` wherever you deploy.
+4. Add what your API actually needs next: rate limiting, refresh tokens,
+   pagination, or a second model — the template deliberately stops before
+   those so it stays easy to read.
+
+## License
+
+ISC — Michael Restifo
