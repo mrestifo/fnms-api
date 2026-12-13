@@ -1,19 +1,24 @@
 {
   "name": "fnms-api",
-  "version": "0.1.0",
-  "description": "A blazing fast REST APIs with Node.js, MongoDB, Fastify and Swagger.",
+  "version": "1.0.0",
+  "description": "A showcase Fastify + Node.js + MongoDB + Swagger API starter template — clone it to build an API quickly when you need one.",
   "engines": {
     "node": ">=20.19.0"
   },
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "startnodemon": "./node_modules/nodemon/bin/nodemon.js ./server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "startnodemon": "nodemon server.js",
+    "test": "node --test test/app.test.js test/password.test.js",
+    "check": "node --check server.js && node --check src/app.js && node --check src/config/env.js && node --check src/config/swagger.js && node --check src/controllers/authcontroller.js && node --check src/controllers/itemcontroller.js && node --check src/routes/index.js && node --check src/utils/password.js"
   },
   "author": "Michael Restifo",
   "license": "ISC",
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/jwt": "^10.2.9",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
     "@hapi/boom": "^10.0.1",
