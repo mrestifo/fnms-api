@@ -1,0 +1,8 @@
+# Default owner for everything in the repo.
+* @mrestifo
+
+# Extra eyes on the pieces that guard the template's security posture.
+/.github/ @mrestifo
+/SECURITY.md @mrestifo
+/package.json @mrestifo
+/package-lock.json @mrestifo
