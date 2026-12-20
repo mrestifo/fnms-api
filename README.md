@@ -1,5 +1,9 @@
 # fnms-api
 
+[![CI](https://github.com/mrestifo/fnms-api/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](package.json)
+
 A showcase **Fastify + Node.js + MongoDB + Swagger** API starter template.
 
 Originally built as a showcase project to help build an API quickly when

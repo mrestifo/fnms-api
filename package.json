@@ -26,5 +26,8 @@
     "fastify": "^5.12.10",
     "mongoose": "^9.13.6",
     "nodemon": "^3.1.14"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8"
   }
 }
