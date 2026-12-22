@@ -3,8 +3,13 @@ function loadEnv(env = process.env) {
   const nodeEnv = env.NODE_ENV || 'development'
   const jwtSecret = env.JWT_SECRET || 'dev-only-secret-change-me'
 
-  if (nodeEnv === 'production' && (!env.JWT_SECRET || env.JWT_SECRET === 'change-me-to-a-long-random-secret')) {
-    throw new Error('JWT_SECRET must be set to a long, random value in production')
+  if (
+    nodeEnv === 'production' &&
+    (!env.JWT_SECRET || env.JWT_SECRET === 'change-me-to-a-long-random-secret')
+  ) {
+    throw new Error(
+      'JWT_SECRET must be set to a long, random value in production'
+    )
   }
 
   return {

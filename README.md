@@ -13,16 +13,16 @@ wired up.
 
 ## Stack
 
-| Piece | Version |
-| --- | --- |
-| Node.js | >= 20.19 |
-| Fastify | 5.x |
-| Mongoose / MongoDB | 9.x |
-| OpenAPI docs | `@fastify/swagger` 9.x + `@fastify/swagger-ui` 6.x at `/documentation` |
-| Auth | `@fastify/jwt` bearer tokens, passwords hashed with Node `scrypt` |
-| Hardening | `@fastify/helmet`, `@fastify/cors`, `@fastify/rate-limit`, request IDs, graceful shutdown |
-| Tests | Node's built-in `node:test` + `fastify.inject()` — no test database needed |
-| CI | GitHub Actions, Node 20 + 22 |
+| Piece              | Version                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| Node.js            | >= 20.19                                                                                  |
+| Fastify            | 5.x                                                                                       |
+| Mongoose / MongoDB | 9.x                                                                                       |
+| OpenAPI docs       | `@fastify/swagger` 9.x + `@fastify/swagger-ui` 6.x at `/documentation`                    |
+| Auth               | `@fastify/jwt` bearer tokens, passwords hashed with Node `scrypt`                         |
+| Hardening          | `@fastify/helmet`, `@fastify/cors`, `@fastify/rate-limit`, request IDs, graceful shutdown |
+| Tests              | Node's built-in `node:test` + `fastify.inject()` — no test database needed                |
+| CI                 | GitHub Actions, Node 20 + 22                                                              |
 
 ## Quick start
 
@@ -45,6 +45,14 @@ test suite do not need a database.
 
 ## Docker
 
+Fastest path — API + MongoDB together:
+
+```bash
+docker compose up --build   # http://localhost:3000/documentation
+```
+
+Or the image alone, against your own MongoDB:
+
 ```bash
 docker build -t fnms-api .
 docker run --rm -p 3000:3000 \
@@ -55,17 +63,17 @@ docker run --rm -p 3000:3000 \
 
 ## Environment
 
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `PORT` | `3000` | |
-| `HOST` | `0.0.0.0` | |
-| `MONGODB_URI` | `mongodb://localhost:27017/fnms-api` | |
-| `JWT_SECRET` | dev-only fallback | **Required in production** — the app refuses to start without it |
-| `NODE_ENV` | `development` | Set to `production` when deployed |
-| `LOG_LEVEL` | `info` | Fastify / pino level |
-| `RATE_LIMIT_MAX` | `300` | Requests/min/IP, global (`/health*` exempt) |
-| `AUTH_RATE_LIMIT_MAX` | `10` | Requests/min/IP on login/register |
-| `TRUST_PROXY` | `false` | `true` only behind a proxy you control |
+| Variable              | Default                              | Notes                                                            |
+| --------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| `PORT`                | `3000`                               |                                                                  |
+| `HOST`                | `0.0.0.0`                            |                                                                  |
+| `MONGODB_URI`         | `mongodb://localhost:27017/fnms-api` |                                                                  |
+| `JWT_SECRET`          | dev-only fallback                    | **Required in production** — the app refuses to start without it |
+| `NODE_ENV`            | `development`                        | Set to `production` when deployed                                |
+| `LOG_LEVEL`           | `info`                               | Fastify / pino level                                             |
+| `RATE_LIMIT_MAX`      | `300`                                | Requests/min/IP, global (`/health*` exempt)                      |
+| `AUTH_RATE_LIMIT_MAX` | `10`                                 | Requests/min/IP on login/register                                |
+| `TRUST_PROXY`         | `false`                              | `true` only behind a proxy you control                           |
 
 See `.env.example`.
 
@@ -90,18 +98,18 @@ See `.env.example`.
 
 Reads are public. Writes require a bearer token.
 
-| Method | Route | Auth | Description |
-| --- | --- | --- | --- |
-| GET | `/` | — | Service index |
-| GET | `/health` | — | Health check |
-| POST | `/api/v1/auth/register` | — | Register `{ name?, email, password }`, returns a token |
-| POST | `/api/v1/auth/login` | — | Log in `{ email, password }`, returns a token |
-| GET | `/api/v1/auth/me` | Bearer | Current user from the token |
-| GET | `/api/v1/items` | — | List items (example resource) |
-| GET | `/api/v1/items/:id` | — | Get one item |
-| POST | `/api/v1/items` | Bearer | Create an item |
-| PUT | `/api/v1/items/:id` | Bearer | Update an item |
-| DELETE | `/api/v1/items/:id` | Bearer | Delete an item |
+| Method | Route                   | Auth   | Description                                            |
+| ------ | ----------------------- | ------ | ------------------------------------------------------ |
+| GET    | `/`                     | —      | Service index                                          |
+| GET    | `/health`               | —      | Health check                                           |
+| POST   | `/api/v1/auth/register` | —      | Register `{ name?, email, password }`, returns a token |
+| POST   | `/api/v1/auth/login`    | —      | Log in `{ email, password }`, returns a token          |
+| GET    | `/api/v1/auth/me`       | Bearer | Current user from the token                            |
+| GET    | `/api/v1/items`         | —      | List items (example resource)                          |
+| GET    | `/api/v1/items/:id`     | —      | Get one item                                           |
+| POST   | `/api/v1/items`         | Bearer | Create an item                                         |
+| PUT    | `/api/v1/items/:id`     | Bearer | Update an item                                         |
+| DELETE | `/api/v1/items/:id`     | Bearer | Delete an item                                         |
 
 Example:
 
@@ -153,12 +161,14 @@ use `fastify.inject()` in-process and CI needs no database.
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm start` | Run the server |
-| `npm run dev` | Run with nodemon |
-| `npm test` | Run the `node:test` suite |
-| `npm run check` | Syntax-check the main source files |
+| Script           | What it does                       |
+| ---------------- | ---------------------------------- |
+| `npm start`      | Run the server                     |
+| `npm run dev`    | Run with nodemon                   |
+| `npm test`       | Run the `node:test` suite          |
+| `npm run check`  | Syntax-check the main source files |
+| `npm run lint`   | ESLint                             |
+| `npm run format` | Prettier (write)                   |
 
 ## Make it yours
 
@@ -167,7 +177,7 @@ use `fastify.inject()` in-process and CI needs no database.
 2. Adjust the validation schemas in `src/routes/index.js`; the docs update
    themselves.
 3. Set a real `JWT_SECRET` and `MONGODB_URI` wherever you deploy.
-4. Add what your API actually needs next: rate limiting, refresh tokens,
+4. Add what your API actually needs next: refresh tokens,
    pagination, or a second model — the template deliberately stops before
    those so it stays easy to read.
 

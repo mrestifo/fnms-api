@@ -3,7 +3,8 @@ exports.options = {
     openapi: '3.0.0',
     info: {
       title: 'fnms-api — Fastify, Node.js, MongoDB, Swagger',
-      description: 'A showcase API starter template. Clone it to build an API quickly when you need one.',
+      description:
+        'A showcase API starter template. Clone it to build an API quickly when you need one.',
       version: '1.0.0'
     },
     externalDocs: {
