@@ -63,17 +63,19 @@ docker run --rm -p 3000:3000 \
 
 ## Environment
 
-| Variable              | Default                              | Notes                                                            |
-| --------------------- | ------------------------------------ | ---------------------------------------------------------------- |
-| `PORT`                | `3000`                               |                                                                  |
-| `HOST`                | `0.0.0.0`                            |                                                                  |
-| `MONGODB_URI`         | `mongodb://localhost:27017/fnms-api` |                                                                  |
-| `JWT_SECRET`          | dev-only fallback                    | **Required in production** — the app refuses to start without it |
-| `NODE_ENV`            | `development`                        | Set to `production` when deployed                                |
-| `LOG_LEVEL`           | `info`                               | Fastify / pino level                                             |
-| `RATE_LIMIT_MAX`      | `300`                                | Requests/min/IP, global (`/health*` exempt)                      |
-| `AUTH_RATE_LIMIT_MAX` | `10`                                 | Requests/min/IP on login/register                                |
-| `TRUST_PROXY`         | `false`                              | `true` only behind a proxy you control                           |
+| Variable                 | Default                              | Notes                                                            |
+| ------------------------ | ------------------------------------ | ---------------------------------------------------------------- |
+| `PORT`                   | `3000`                               |                                                                  |
+| `HOST`                   | `0.0.0.0`                            |                                                                  |
+| `MONGODB_URI`            | `mongodb://localhost:27017/fnms-api` |                                                                  |
+| `JWT_SECRET`             | dev-only fallback                    | **Required in production** — the app refuses to start without it |
+| `NODE_ENV`               | `development`                        | Set to `production` when deployed                                |
+| `LOG_LEVEL`              | `info`                               | Fastify / pino level                                             |
+| `RATE_LIMIT_MAX`         | `300`                                | Requests/min/IP, global (`/health*` exempt)                      |
+| `AUTH_RATE_LIMIT_MAX`    | `10`                                 | Requests/min/IP on login/register                                |
+| `TRUST_PROXY`            | `false`                              | `true` only behind a proxy you control                           |
+| `ACCESS_TOKEN_TTL`       | `15m`                                | Access JWT lifetime                                              |
+| `REFRESH_TOKEN_TTL_DAYS` | `30`                                 | Refresh token lifetime                                           |
 
 See `.env.example`.
 
