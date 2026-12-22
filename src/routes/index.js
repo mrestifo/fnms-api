@@ -1,5 +1,7 @@
 // Route definitions with JSON Schema validation (also drives OpenAPI docs).
 // Reads are public; writes require a JWT from /api/v1/auth/login.
+const mongoose = require('mongoose')
+const { config } = require('../config/env')
 const itemController = require('../controllers/itemcontroller')
 const authController = require('../controllers/authcontroller')
 
@@ -36,7 +38,7 @@ const authBody = (withName) => ({
   additionalProperties: false
 })
 
-function routes(fastify) {
+function routes(fastify, options = {}) {
   const auth = { preHandler: [fastify.authenticate] }
   const bearer = [{ bearerAuth: [] }]
 
@@ -46,7 +48,8 @@ function routes(fastify) {
     name: 'fnms-api',
     version: '1.0.0',
     docs: '/documentation',
-    health: '/health'
+    health: '/health',
+    readiness: '/health/ready'
   }))
 
   fastify.get('/health', {
@@ -57,11 +60,35 @@ function routes(fastify) {
     timestamp: new Date().toISOString()
   }))
 
+  // Readiness: 200 only when MongoDB answers a ping. Point load
+  // balancer / orchestrator readiness probes here; /health is liveness.
+  fastify.get('/health/ready', {
+    schema: { tags: ['Health'], summary: 'Readiness check (MongoDB ping)' }
+  }, async (req, reply) => {
+    const state = mongoose.connection.readyState // 1 = connected
+    if (state !== 1) {
+      return reply.code(503).send({ status: 'not ready', mongodb: 'disconnected' })
+    }
+    try {
+      await mongoose.connection.db.admin().ping()
+      return { status: 'ready', mongodb: 'connected' }
+    } catch (err) {
+      req.log.error(err)
+      return reply.code(503).send({ status: 'not ready', mongodb: 'ping failed' })
+    }
+  })
+
+  const authRateLimit = {
+    rateLimit: { max: options.authRateLimitMax ?? config.authRateLimitMax, timeWindow: '1 minute' }
+  }
+
   fastify.post('/api/v1/auth/register', {
+    config: authRateLimit,
     schema: { tags: ['Auth'], summary: 'Register a user', body: authBody(true) }
   }, authController.register)
 
   fastify.post('/api/v1/auth/login', {
+    config: authRateLimit,
     schema: { tags: ['Auth'], summary: 'Log in', body: authBody(false) }
   }, authController.login)
 
