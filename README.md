@@ -20,7 +20,7 @@ wired up.
 | Mongoose / MongoDB | 9.x |
 | OpenAPI docs | `@fastify/swagger` 9.x + `@fastify/swagger-ui` 6.x at `/documentation` |
 | Auth | `@fastify/jwt` bearer tokens, passwords hashed with Node `scrypt` |
-| Hardening | `@fastify/helmet`, `@fastify/cors` |
+| Hardening | `@fastify/helmet`, `@fastify/cors`, `@fastify/rate-limit`, request IDs, graceful shutdown |
 | Tests | Node's built-in `node:test` + `fastify.inject()` — no test database needed |
 | CI | GitHub Actions, Node 20 + 22 |
 
@@ -63,8 +63,28 @@ docker run --rm -p 3000:3000 \
 | `JWT_SECRET` | dev-only fallback | **Required in production** — the app refuses to start without it |
 | `NODE_ENV` | `development` | Set to `production` when deployed |
 | `LOG_LEVEL` | `info` | Fastify / pino level |
+| `RATE_LIMIT_MAX` | `300` | Requests/min/IP, global (`/health*` exempt) |
+| `AUTH_RATE_LIMIT_MAX` | `10` | Requests/min/IP on login/register |
+| `TRUST_PROXY` | `false` | `true` only behind a proxy you control |
 
 See `.env.example`.
+
+## Production notes
+
+- **Rate limiting** — global budget plus a tight one on auth endpoints
+  (credential-stuffing brake); health probes are exempt. Tune via
+  `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX`.
+- **Health vs readiness** — `GET /health` is liveness (process up);
+  `GET /health/ready` pings MongoDB and returns 503 until it answers.
+  Point orchestrator readiness probes at the latter.
+- **Request IDs** — every response carries `x-request-id` (inbound
+  value honored, otherwise minted) and every log line is tagged with it.
+- **Graceful shutdown** — SIGTERM/SIGINT drains in-flight requests,
+  closes MongoDB, and force-exits after 10s if draining stalls.
+- **Payload cap** — request bodies over 1 MiB are rejected.
+- Repo side: Dependabot + CodeQL run weekly/on PR, secret scanning with
+  push protection is on, and `develop`/`master` require green CI +
+  CodeQL before merging.
 
 ## API
 

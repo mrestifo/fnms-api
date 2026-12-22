@@ -1,6 +1,7 @@
 // App factory: builds the Fastify instance without connecting to MongoDB
 // or listening on a port. That separation is what makes the template
 // testable with fastify.inject() — see test/app.test.js.
+const { randomUUID } = require('node:crypto')
 const Fastify = require('fastify')
 const { config } = require('./config/env')
 const swagger = require('./config/swagger')
@@ -8,9 +9,25 @@ const routes = require('./routes')
 
 async function buildApp(options = {}) {
   const fastify = Fastify({
-    logger: options.logger ?? { level: config.logLevel }
+    logger: options.logger ?? { level: config.logLevel },
+    trustProxy: config.trustProxy,
+    bodyLimit: 1024 * 1024, // 1 MiB — reject oversized payloads early
+    // Correlate every log line and response with a request id. Honor an
+    // inbound x-request-id (e.g. from a gateway) or mint one.
+    genReqId: (req) => req.headers['x-request-id'] || randomUUID(),
+    requestIdHeader: 'x-request-id'
   })
 
+  fastify.addHook('onSend', async (req, reply) => {
+    reply.header('x-request-id', req.id)
+  })
+
+  await fastify.register(require('@fastify/rate-limit'), {
+    max: options.rateLimitMax ?? config.rateLimitMax,
+    timeWindow: '1 minute',
+    // Health probes must never be throttled by an orchestrator.
+    allowList: (req) => req.url.startsWith('/health')
+  })
   await fastify.register(require('@fastify/helmet'))
   await fastify.register(require('@fastify/cors'))
   await fastify.register(require('@fastify/jwt'), {
@@ -56,7 +73,7 @@ async function buildApp(options = {}) {
     })
   })
 
-  routes(fastify)
+  routes(fastify, options)
 
   return fastify
 }

@@ -13,7 +13,14 @@ function loadEnv(env = process.env) {
     host: env.HOST || '0.0.0.0',
     mongodbUri: env.MONGODB_URI || 'mongodb://localhost:27017/fnms-api',
     jwtSecret,
-    logLevel: env.LOG_LEVEL || 'info'
+    logLevel: env.LOG_LEVEL || 'info',
+    // Rate limits (requests per minute, per IP). Auth endpoints get a
+    // much tighter budget to blunt credential stuffing.
+    rateLimitMax: Number(env.RATE_LIMIT_MAX) || 300,
+    authRateLimitMax: Number(env.AUTH_RATE_LIMIT_MAX) || 10,
+    // Set TRUST_PROXY=true only behind a proxy you control (it makes
+    // rate limiting and req.ip use X-Forwarded-For).
+    trustProxy: env.TRUST_PROXY === 'true'
   }
 }
 

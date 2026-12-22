@@ -18,6 +18,28 @@ async function start() {
     })
     fastify.log.info('MongoDB connected…')
 
+    // Graceful shutdown: stop accepting connections, drain in-flight
+    // requests, then close MongoDB. Force-exit if draining stalls.
+    let shuttingDown = false
+    for (const signal of ['SIGTERM', 'SIGINT']) {
+      process.on(signal, async () => {
+        if (shuttingDown) return
+        shuttingDown = true
+        fastify.log.info(`${signal} received, shutting down…`)
+        const force = setTimeout(() => process.exit(1), 10000)
+        force.unref()
+        try {
+          await fastify.close()
+          await mongoose.disconnect()
+          fastify.log.info('shutdown complete')
+          process.exit(0)
+        } catch (err) {
+          fastify.log.error(err)
+          process.exit(1)
+        }
+      })
+    }
+
     await fastify.listen({ port: config.port, host: config.host })
     fastify.log.info(`server listening on ${fastify.server.address().port}`)
     fastify.log.info('API docs at /documentation')
