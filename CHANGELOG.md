@@ -8,6 +8,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Auth + API completeness: rotating refresh tokens with reuse detection
+  (`/auth/refresh`, `/auth/logout`), `role` claim + admin-only item
+  delete, paginated/searchable/sortable `GET /items`, full response
+  schemas, in-memory-Mongo integration tests.
 - Production hardening: rate limiting (global + auth), `/health/ready`
   MongoDB readiness probe, `x-request-id` on responses/logs, graceful
   shutdown, 1 MiB body cap, `TRUST_PROXY` opt-in.

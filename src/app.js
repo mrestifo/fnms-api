@@ -46,6 +46,20 @@ async function buildApp(options = {}) {
     }
   })
 
+  // Role guard factory: preHandler: [fastify.authenticate,
+  // fastify.requireRole('admin')]. Role comes from the signed JWT.
+  fastify.decorate('requireRole', function requireRole(...roles) {
+    return async function roleGuard(req, reply) {
+      if (!roles.includes(req.user?.role)) {
+        return reply.code(403).send({
+          statusCode: 403,
+          error: 'Forbidden',
+          message: `Requires role: ${roles.join(' or ')}`
+        })
+      }
+    }
+  })
+
   // Swagger must be registered — and awaited — before routes, otherwise
   // Fastify 5 loads the plugin after routes are added and they are
   // missing from the generated spec.
