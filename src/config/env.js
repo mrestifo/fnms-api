@@ -25,7 +25,10 @@ function loadEnv(env = process.env) {
     authRateLimitMax: Number(env.AUTH_RATE_LIMIT_MAX) || 10,
     // Set TRUST_PROXY=true only behind a proxy you control (it makes
     // rate limiting and req.ip use X-Forwarded-For).
-    trustProxy: env.TRUST_PROXY === 'true'
+    trustProxy: env.TRUST_PROXY === 'true',
+    // Short-lived access JWT + long-lived rotating refresh token.
+    accessTokenTtl: env.ACCESS_TOKEN_TTL || '15m',
+    refreshTokenTtlDays: Number(env.REFRESH_TOKEN_TTL_DAYS) || 30
   }
 }
 

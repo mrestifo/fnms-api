@@ -98,18 +98,20 @@ See `.env.example`.
 
 Reads are public. Writes require a bearer token.
 
-| Method | Route                   | Auth   | Description                                            |
-| ------ | ----------------------- | ------ | ------------------------------------------------------ |
-| GET    | `/`                     | —      | Service index                                          |
-| GET    | `/health`               | —      | Health check                                           |
-| POST   | `/api/v1/auth/register` | —      | Register `{ name?, email, password }`, returns a token |
-| POST   | `/api/v1/auth/login`    | —      | Log in `{ email, password }`, returns a token          |
-| GET    | `/api/v1/auth/me`       | Bearer | Current user from the token                            |
-| GET    | `/api/v1/items`         | —      | List items (example resource)                          |
-| GET    | `/api/v1/items/:id`     | —      | Get one item                                           |
-| POST   | `/api/v1/items`         | Bearer | Create an item                                         |
-| PUT    | `/api/v1/items/:id`     | Bearer | Update an item                                         |
-| DELETE | `/api/v1/items/:id`     | Bearer | Delete an item                                         |
+| Method | Route                   | Auth   | Description                                                                          |
+| ------ | ----------------------- | ------ | ------------------------------------------------------------------------------------ |
+| GET    | `/`                     | —      | Service index                                                                        |
+| GET    | `/health`               | —      | Health check                                                                         |
+| POST   | `/api/v1/auth/register` | —      | Register, returns `{ token, refreshToken, user }`                                    |
+| POST   | `/api/v1/auth/login`    | —      | Log in, returns `{ token, refreshToken, user }`                                      |
+| POST   | `/api/v1/auth/refresh`  | —      | Rotate refresh token, returns a new token pair                                       |
+| POST   | `/api/v1/auth/logout`   | —      | Revoke a refresh token (204)                                                         |
+| GET    | `/api/v1/auth/me`       | Bearer | Current user from the token                                                          |
+| GET    | `/api/v1/items`         | —      | List items: `?page&limit&q&sort`, returns `{ data, page, limit, total, totalPages }` |
+| GET    | `/api/v1/items/:id`     | —      | Get one item                                                                         |
+| POST   | `/api/v1/items`         | Bearer | Create an item                                                                       |
+| PUT    | `/api/v1/items/:id`     | Bearer | Update an item                                                                       |
+| DELETE | `/api/v1/items/:id`     | Admin  | Delete an item (role example)                                                        |
 
 Example:
 
@@ -177,9 +179,9 @@ use `fastify.inject()` in-process and CI needs no database.
 2. Adjust the validation schemas in `src/routes/index.js`; the docs update
    themselves.
 3. Set a real `JWT_SECRET` and `MONGODB_URI` wherever you deploy.
-4. Add what your API actually needs next: refresh tokens,
-   pagination, or a second model — the template deliberately stops before
-   those so it stays easy to read.
+4. Promote a user to admin in the database (`role: 'admin'`) to try the
+   role-guarded DELETE, then add what your API needs next — a second
+   model, ownership checks, or email verification.
 
 ## License
 
