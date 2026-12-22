@@ -13,7 +13,10 @@ exports.register = async function register(req, reply) {
     passwordHash: await hashPassword(password)
   })
 
-  const token = await reply.jwtSign({ sub: String(user._id), email: user.email })
+  const token = await reply.jwtSign({
+    sub: String(user._id),
+    email: user.email
+  })
   return reply.code(201).send({
     token,
     user: { id: String(user._id), name: user.name, email: user.email }
@@ -27,7 +30,10 @@ exports.login = async function login(req, reply) {
     throw boom.unauthorized('Invalid email or password')
   }
 
-  const token = await reply.jwtSign({ sub: String(user._id), email: user.email })
+  const token = await reply.jwtSign({
+    sub: String(user._id),
+    email: user.email
+  })
   return {
     token,
     user: { id: String(user._id), name: user.name, email: user.email }

@@ -1,4 +1,3 @@
-
 //Define SubItem as needed
 const subitemSchema = {
   price: Number
@@ -6,14 +5,14 @@ const subitemSchema = {
 
 //Define Item schema as needed
 const itemSchema = {
-    title: String,
-    age: Number,
-    services: {
-      type: Map,
-      of: String
-    },
-    detail: subitemSchema
-  };
+  title: String,
+  age: Number,
+  services: {
+    type: Map,
+    of: String
+  },
+  detail: subitemSchema
+}
 
 module.exports.subitemSchema = subitemSchema
 module.exports.itemSchema = itemSchema

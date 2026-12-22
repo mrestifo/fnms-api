@@ -97,11 +97,12 @@ test('auth endpoints rate-limit after the configured budget', async () => {
   })
   try {
     await app.ready()
-    const attempt = () => app.inject({
-      method: 'POST',
-      url: '/api/v1/auth/login',
-      payload: {} // validation 400s fast; the limiter counts attempts either way
-    })
+    const attempt = () =>
+      app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        payload: {} // validation 400s fast; the limiter counts attempts either way
+      })
     assert.notEqual((await attempt()).statusCode, 429)
     assert.notEqual((await attempt()).statusCode, 429)
     assert.equal((await attempt()).statusCode, 429)
