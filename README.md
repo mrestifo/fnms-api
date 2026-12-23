@@ -26,6 +26,9 @@ service** — not just CRUD and a login form:
 Clone it, rename the example `Item` resource to your own domain, and you
 have auth, validation, docs, tests, Docker, and CI already wired up.
 
+The button below deploys a live demo in one click (`DEMO_MODE`:
+ephemeral in-memory MongoDB, seeded sample items, resets on restart).
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mrestifo/fnms-api)
 
 ## Stack

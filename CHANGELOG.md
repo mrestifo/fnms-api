@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `DEMO_MODE=true` ephemeral in-memory MongoDB demo (seeded sample
+  items); Render blueprint is now a true one-click live demo.
 - README hero + social preview image, Render one-click demo blueprint
   (`render.yaml`).
 
