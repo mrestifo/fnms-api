@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mrestifo/fnms-api/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml)
-[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](package.json)
 
 ![fnms-api — Fastify + Node.js + MongoDB + Swagger, hardened like production](docs/assets/social-preview.png)
 
@@ -228,4 +228,4 @@ to gate on.
 
 ## License
 
-ISC — Michael Restifo
+MIT — Michael Restifo
