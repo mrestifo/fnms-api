@@ -174,6 +174,24 @@ use `fastify.inject()` in-process and CI needs no database.
 | `npm run lint`   | ESLint                             |
 | `npm run format` | Prettier (write)                   |
 
+## Benchmark
+
+`npm run bench` boots the app against an in-memory MongoDB and runs
+autocannon (50 connections, 10s per route; tune with `BENCH_CONNECTIONS`
+/ `BENCH_DURATION`). Reference run on a shared 4-vCPU VM, Node 24,
+loopback — relative numbers for regression checks, not capacity planning:
+
+| Route                      | req/s   | avg latency |
+| -------------------------- | ------- | ----------- |
+| `GET /health`              | ~17,400 | 2.3ms       |
+| `GET /auth/me` (JWT)       | ~13,700 | 3.1ms       |
+| `POST /items` (auth+write) | ~2,960  | 16ms        |
+| `GET /items?limit=20`      | ~1,280  | 39ms        |
+
+The framework is not the bottleneck; the list route is Mongo-bound
+(page query + total count). Not run in CI — shared runners are too noisy
+to gate on.
+
 ## Make it yours
 
 1. Rename `Item` to your resource in `src/models/`, `src/controllers/`,

@@ -13,7 +13,8 @@
     "check": "node --check server.js && node --check src/app.js && node --check src/config/env.js && node --check src/config/swagger.js && node --check src/controllers/authcontroller.js && node --check src/controllers/itemcontroller.js && node --check src/routes/index.js && node --check src/utils/password.js",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "bench": "node scripts/bench.js"
   },
   "author": "Michael Restifo",
   "license": "ISC",
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "autocannon": "^9.0.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "mongodb-memory-server": "^12.1.0",
