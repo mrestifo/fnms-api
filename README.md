@@ -4,12 +4,29 @@
 [![CodeQL](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](package.json)
 
-A showcase **Fastify + Node.js + MongoDB + Swagger** API starter template.
+![fnms-api — Fastify + Node.js + MongoDB + Swagger, hardened like production](docs/assets/social-preview.png)
 
-Originally built as a showcase project to help build an API quickly when
-one is needed — clone it, rename the example `Item` resource to your own
-domain, and you have auth, validation, docs, tests, Docker, and CI already
-wired up.
+**The Fastify + MongoDB starter template hardened like a production
+service** — not just CRUD and a login form:
+
+- **Auth that survives production**: 15-minute access JWTs, rotating
+  refresh tokens with reuse detection (replay revokes the session family),
+  role-based guards, scrypt password hashing
+- **Hardening built in**: rate limiting (global + auth), readiness probe,
+  request IDs, graceful shutdown, body cap, helmet/CORS
+- **Measured, not claimed**: `npm run bench` — ~17,400 req/s on
+  `GET /health`, ~13,700 req/s authenticated (shared 4-vCPU VM; see
+  [Benchmark](#benchmark))
+- **Guarded repo**: 13 tests incl. in-memory-Mongo integration tests,
+  ESLint/Prettier in CI, CodeQL, Dependabot, secret scanning, branch
+  protection
+- **Proven downstream**: the hardening in
+  [retro-hints](https://retro-hints.onrender.com) came from this template
+
+Clone it, rename the example `Item` resource to your own domain, and you
+have auth, validation, docs, tests, Docker, and CI already wired up.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mrestifo/fnms-api)
 
 ## Stack
 

@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- README hero + social preview image, Render one-click demo blueprint
+  (`render.yaml`).
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
