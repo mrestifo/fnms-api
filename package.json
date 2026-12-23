@@ -17,7 +17,7 @@
     "bench": "node scripts/bench.js"
   },
   "author": "Michael Restifo",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
