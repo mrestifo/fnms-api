@@ -1,7 +1,7 @@
 {
   "name": "fnms-api",
-  "version": "1.0.0",
-  "description": "A showcase Fastify + Node.js + MongoDB + Swagger API starter template — clone it to build an API quickly when you need one.",
+  "version": "1.1.0",
+  "description": "A showcase Fastify + Node.js + MongoDB + Swagger API starter template \u2014 clone it to build an API quickly when you need one.",
   "engines": {
     "node": ">=20.19.0"
   },
@@ -9,9 +9,12 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "startnodemon": "nodemon server.js",
-    "test": "node --test test/app.test.js test/password.test.js",
-    "check": "node --check server.js && node --check src/app.js && node --check src/config/env.js && node --check src/config/swagger.js && node --check src/controllers/authcontroller.js && node --check src/controllers/itemcontroller.js && node --check src/routes/index.js && node --check src/utils/password.js"
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node --check server.js && node --check src/app.js && node --check src/config/env.js && node --check src/config/swagger.js && node --check src/controllers/authcontroller.js && node --check src/controllers/itemcontroller.js && node --check src/routes/index.js && node --check src/utils/password.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "bench": "node scripts/bench.js"
   },
   "author": "Michael Restifo",
   "license": "ISC",
@@ -19,12 +22,24 @@
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
     "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.1",
     "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
     "@hapi/boom": "^10.0.1",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
-    "mongoose": "^9.13.4",
-    "nodemon": "^3.1.14"
+    "mongoose": "^9.13.6"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "autocannon": "^9.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mongodb-memory-server": "^12.1.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.3"
   }
 }

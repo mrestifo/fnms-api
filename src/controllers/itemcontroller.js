@@ -2,44 +2,30 @@
 const boom = require('@hapi/boom')
 const Item = require('../models/item')
 
-exports.getItems = async () => Item.find()
+// List with pagination, title search, and sorting:
+//   GET /api/v1/items?page=2&limit=10&q=foo&sort=-createdAt
+exports.getItems = async (req) => {
+  const page = Math.max(1, Number(req.query.page) || 1)
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20))
+  const filter = req.query.q
+    ? { title: { $regex: req.query.q, $options: 'i' } }
+    : {}
+  const sort = req.query.sort || '-createdAt'
+  const [data, total] = await Promise.all([
+    Item.find(filter)
+      .sort(sort)
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    Item.countDocuments(filter)
+  ])
+  return { data, page, limit, total, totalPages: Math.ceil(total / limit) }
+}
 
 exports.getSingleItem = async (req) => {
   const item = await Item.findById(req.params.id)
   if (!item) throw boom.notFound('Item not found')
   return item
-}
-
-exports.getSingleItemSchema = {
-  description: 'Get item data by id',
-  tags: ['Item'],
-  summary: 'Retrieve all information for a specific item',
-  params: {
-    type: 'object',
-    properties: {
-      id: { type: 'string', description: 'item id' }
-    },
-    required: ['id']
-  },
-  response: {
-    200: {
-      description: 'Successful response',
-      type: 'object',
-      properties: {
-        title: { type: 'string', example: 'Item 01' },
-        age: { type: 'number', example: 21 },
-        services: {
-          type: 'object',
-          additionalProperties: { type: 'string' },
-          example: {
-            Service1: '1/2/2020',
-            Service2: '3/2/2020',
-            AdditionalItem: 'Any String'
-          }
-        }
-      }
-    }
-  }
 }
 
 exports.addItem = async (req, reply) => {
@@ -56,6 +42,7 @@ exports.updateItem = async (req) => {
   return update
 }
 
+// Admin-only route (see routes): role example.
 exports.deleteItem = async (req) => {
   const item = await Item.findByIdAndDelete(req.params.id)
   if (!item) throw boom.notFound('Item not found')
