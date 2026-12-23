@@ -15,6 +15,7 @@ follow [Semantic Versioning](https://semver.org/).
 - Production hardening: rate limiting (global + auth), `/health/ready`
   MongoDB readiness probe, `x-request-id` on responses/logs, graceful
   shutdown, 1 MiB body cap, `TRUST_PROXY` opt-in.
+- `npm run bench` autocannon benchmark script with reference numbers.
 - Developer experience: `docker-compose.yml` (API + MongoDB), ESLint +
   Prettier wired into CI, `LICENSE`, `CONTRIBUTING.md`, `.nvmrc`.
 
