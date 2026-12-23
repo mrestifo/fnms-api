@@ -1,0 +1,29 @@
+# One command local stack:  docker compose up --build
+# API on http://localhost:3000 (docs at /documentation), MongoDB with a
+# named volume so data survives restarts. Override JWT_SECRET in a local
+# .env for anything beyond throwaway development.
+services:
+  api:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/fnms-api
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+    depends_on:
+      mongo:
+        condition: service_healthy
+  mongo:
+    image: mongo:8
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  mongo-data:

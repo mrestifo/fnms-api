@@ -67,3 +67,49 @@ test('unknown route is 404', async () => {
     assert.equal(res.statusCode, 404)
   })
 })
+
+test('GET /health/ready is 503 without a MongoDB connection', async () => {
+  await withApp(async (app) => {
+    const res = await app.inject({ method: 'GET', url: '/health/ready' })
+    assert.equal(res.statusCode, 503)
+    assert.equal(res.json().status, 'not ready')
+  })
+})
+
+test('responses carry an x-request-id, honoring the inbound one', async () => {
+  await withApp(async (app) => {
+    const res = await app.inject({ method: 'GET', url: '/health' })
+    assert.ok(res.headers['x-request-id'])
+    const res2 = await app.inject({
+      method: 'GET',
+      url: '/health',
+      headers: { 'x-request-id': 'test-req-123' }
+    })
+    assert.equal(res2.headers['x-request-id'], 'test-req-123')
+  })
+})
+
+test('auth endpoints rate-limit after the configured budget', async () => {
+  const app = await buildApp({
+    logger: false,
+    jwtSecret: 'test-secret',
+    authRateLimitMax: 2
+  })
+  try {
+    await app.ready()
+    const attempt = () =>
+      app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        payload: {} // validation 400s fast; the limiter counts attempts either way
+      })
+    assert.notEqual((await attempt()).statusCode, 429)
+    assert.notEqual((await attempt()).statusCode, 429)
+    assert.equal((await attempt()).statusCode, 429)
+    // Health stays unthrottled even with the auth budget exhausted.
+    const health = await app.inject({ method: 'GET', url: '/health' })
+    assert.equal(health.statusCode, 200)
+  } finally {
+    await app.close()
+  }
+})

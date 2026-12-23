@@ -1,5 +1,9 @@
 # fnms-api
 
+[![CI](https://github.com/mrestifo/fnms-api/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/mrestifo/fnms-api/actions/workflows/codeql.yml)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](package.json)
+
 A showcase **Fastify + Node.js + MongoDB + Swagger** API starter template.
 
 Originally built as a showcase project to help build an API quickly when
@@ -9,16 +13,16 @@ wired up.
 
 ## Stack
 
-| Piece | Version |
-| --- | --- |
-| Node.js | >= 20.19 |
-| Fastify | 5.x |
-| Mongoose / MongoDB | 9.x |
-| OpenAPI docs | `@fastify/swagger` 9.x + `@fastify/swagger-ui` 6.x at `/documentation` |
-| Auth | `@fastify/jwt` bearer tokens, passwords hashed with Node `scrypt` |
-| Hardening | `@fastify/helmet`, `@fastify/cors` |
-| Tests | Node's built-in `node:test` + `fastify.inject()` — no test database needed |
-| CI | GitHub Actions, Node 20 + 22 |
+| Piece              | Version                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| Node.js            | >= 20.19                                                                                  |
+| Fastify            | 5.x                                                                                       |
+| Mongoose / MongoDB | 9.x                                                                                       |
+| OpenAPI docs       | `@fastify/swagger` 9.x + `@fastify/swagger-ui` 6.x at `/documentation`                    |
+| Auth               | `@fastify/jwt` bearer tokens, passwords hashed with Node `scrypt`                         |
+| Hardening          | `@fastify/helmet`, `@fastify/cors`, `@fastify/rate-limit`, request IDs, graceful shutdown |
+| Tests              | Node's built-in `node:test` + `fastify.inject()` — no test database needed                |
+| CI                 | GitHub Actions, Node 20 + 22                                                              |
 
 ## Quick start
 
@@ -41,6 +45,14 @@ test suite do not need a database.
 
 ## Docker
 
+Fastest path — API + MongoDB together:
+
+```bash
+docker compose up --build   # http://localhost:3000/documentation
+```
+
+Or the image alone, against your own MongoDB:
+
 ```bash
 docker build -t fnms-api .
 docker run --rm -p 3000:3000 \
@@ -51,33 +63,57 @@ docker run --rm -p 3000:3000 \
 
 ## Environment
 
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `PORT` | `3000` | |
-| `HOST` | `0.0.0.0` | |
-| `MONGODB_URI` | `mongodb://localhost:27017/fnms-api` | |
-| `JWT_SECRET` | dev-only fallback | **Required in production** — the app refuses to start without it |
-| `NODE_ENV` | `development` | Set to `production` when deployed |
-| `LOG_LEVEL` | `info` | Fastify / pino level |
+| Variable                 | Default                              | Notes                                                            |
+| ------------------------ | ------------------------------------ | ---------------------------------------------------------------- |
+| `PORT`                   | `3000`                               |                                                                  |
+| `HOST`                   | `0.0.0.0`                            |                                                                  |
+| `MONGODB_URI`            | `mongodb://localhost:27017/fnms-api` |                                                                  |
+| `JWT_SECRET`             | dev-only fallback                    | **Required in production** — the app refuses to start without it |
+| `NODE_ENV`               | `development`                        | Set to `production` when deployed                                |
+| `LOG_LEVEL`              | `info`                               | Fastify / pino level                                             |
+| `RATE_LIMIT_MAX`         | `300`                                | Requests/min/IP, global (`/health*` exempt)                      |
+| `AUTH_RATE_LIMIT_MAX`    | `10`                                 | Requests/min/IP on login/register                                |
+| `TRUST_PROXY`            | `false`                              | `true` only behind a proxy you control                           |
+| `ACCESS_TOKEN_TTL`       | `15m`                                | Access JWT lifetime                                              |
+| `REFRESH_TOKEN_TTL_DAYS` | `30`                                 | Refresh token lifetime                                           |
 
 See `.env.example`.
+
+## Production notes
+
+- **Rate limiting** — global budget plus a tight one on auth endpoints
+  (credential-stuffing brake); health probes are exempt. Tune via
+  `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX`.
+- **Health vs readiness** — `GET /health` is liveness (process up);
+  `GET /health/ready` pings MongoDB and returns 503 until it answers.
+  Point orchestrator readiness probes at the latter.
+- **Request IDs** — every response carries `x-request-id` (inbound
+  value honored, otherwise minted) and every log line is tagged with it.
+- **Graceful shutdown** — SIGTERM/SIGINT drains in-flight requests,
+  closes MongoDB, and force-exits after 10s if draining stalls.
+- **Payload cap** — request bodies over 1 MiB are rejected.
+- Repo side: Dependabot + CodeQL run weekly/on PR, secret scanning with
+  push protection is on, and `develop`/`master` require green CI +
+  CodeQL before merging.
 
 ## API
 
 Reads are public. Writes require a bearer token.
 
-| Method | Route | Auth | Description |
-| --- | --- | --- | --- |
-| GET | `/` | — | Service index |
-| GET | `/health` | — | Health check |
-| POST | `/api/v1/auth/register` | — | Register `{ name?, email, password }`, returns a token |
-| POST | `/api/v1/auth/login` | — | Log in `{ email, password }`, returns a token |
-| GET | `/api/v1/auth/me` | Bearer | Current user from the token |
-| GET | `/api/v1/items` | — | List items (example resource) |
-| GET | `/api/v1/items/:id` | — | Get one item |
-| POST | `/api/v1/items` | Bearer | Create an item |
-| PUT | `/api/v1/items/:id` | Bearer | Update an item |
-| DELETE | `/api/v1/items/:id` | Bearer | Delete an item |
+| Method | Route                   | Auth   | Description                                                                          |
+| ------ | ----------------------- | ------ | ------------------------------------------------------------------------------------ |
+| GET    | `/`                     | —      | Service index                                                                        |
+| GET    | `/health`               | —      | Health check                                                                         |
+| POST   | `/api/v1/auth/register` | —      | Register, returns `{ token, refreshToken, user }`                                    |
+| POST   | `/api/v1/auth/login`    | —      | Log in, returns `{ token, refreshToken, user }`                                      |
+| POST   | `/api/v1/auth/refresh`  | —      | Rotate refresh token, returns a new token pair                                       |
+| POST   | `/api/v1/auth/logout`   | —      | Revoke a refresh token (204)                                                         |
+| GET    | `/api/v1/auth/me`       | Bearer | Current user from the token                                                          |
+| GET    | `/api/v1/items`         | —      | List items: `?page&limit&q&sort`, returns `{ data, page, limit, total, totalPages }` |
+| GET    | `/api/v1/items/:id`     | —      | Get one item                                                                         |
+| POST   | `/api/v1/items`         | Bearer | Create an item                                                                       |
+| PUT    | `/api/v1/items/:id`     | Bearer | Update an item                                                                       |
+| DELETE | `/api/v1/items/:id`     | Admin  | Delete an item (role example)                                                        |
 
 Example:
 
@@ -129,12 +165,32 @@ use `fastify.inject()` in-process and CI needs no database.
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm start` | Run the server |
-| `npm run dev` | Run with nodemon |
-| `npm test` | Run the `node:test` suite |
-| `npm run check` | Syntax-check the main source files |
+| Script           | What it does                       |
+| ---------------- | ---------------------------------- |
+| `npm start`      | Run the server                     |
+| `npm run dev`    | Run with nodemon                   |
+| `npm test`       | Run the `node:test` suite          |
+| `npm run check`  | Syntax-check the main source files |
+| `npm run lint`   | ESLint                             |
+| `npm run format` | Prettier (write)                   |
+
+## Benchmark
+
+`npm run bench` boots the app against an in-memory MongoDB and runs
+autocannon (50 connections, 10s per route; tune with `BENCH_CONNECTIONS`
+/ `BENCH_DURATION`). Reference run on a shared 4-vCPU VM, Node 24,
+loopback — relative numbers for regression checks, not capacity planning:
+
+| Route                      | req/s   | avg latency |
+| -------------------------- | ------- | ----------- |
+| `GET /health`              | ~17,400 | 2.3ms       |
+| `GET /auth/me` (JWT)       | ~13,700 | 3.1ms       |
+| `POST /items` (auth+write) | ~2,960  | 16ms        |
+| `GET /items?limit=20`      | ~1,280  | 39ms        |
+
+The framework is not the bottleneck; the list route is Mongo-bound
+(page query + total count). Not run in CI — shared runners are too noisy
+to gate on.
 
 ## Make it yours
 
@@ -143,9 +199,9 @@ use `fastify.inject()` in-process and CI needs no database.
 2. Adjust the validation schemas in `src/routes/index.js`; the docs update
    themselves.
 3. Set a real `JWT_SECRET` and `MONGODB_URI` wherever you deploy.
-4. Add what your API actually needs next: rate limiting, refresh tokens,
-   pagination, or a second model — the template deliberately stops before
-   those so it stays easy to read.
+4. Promote a user to admin in the database (`role: 'admin'`) to try the
+   role-guarded DELETE, then add what your API needs next — a second
+   model, ownership checks, or email verification.
 
 ## License
 
