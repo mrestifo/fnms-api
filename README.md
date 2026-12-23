@@ -26,8 +26,11 @@ service** — not just CRUD and a login form:
 Clone it, rename the example `Item` resource to your own domain, and you
 have auth, validation, docs, tests, Docker, and CI already wired up.
 
-The button below deploys a live demo in one click (`DEMO_MODE`:
-ephemeral in-memory MongoDB, seeded sample items, resets on restart).
+**Live demo:** https://fnms-api.onrender.com/documentation — try the
+Swagger UI against the running API (free tier, so the first request
+after idle may take ~30s to wake). Or deploy your own copy in one
+click (`DEMO_MODE`: ephemeral in-memory MongoDB, seeded sample items,
+resets on restart):
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mrestifo/fnms-api)
 
