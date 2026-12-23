@@ -1,7 +1,7 @@
 {
   "name": "fnms-api",
   "version": "1.1.0",
-  "description": "A showcase Fastify + Node.js + MongoDB + Swagger API starter template — clone it to build an API quickly when you need one.",
+  "description": "A showcase Fastify + Node.js + MongoDB + Swagger API starter template \u2014 clone it to build an API quickly when you need one.",
   "engines": {
     "node": ">=20.19.0"
   },
@@ -28,6 +28,7 @@
     "@hapi/boom": "^10.0.1",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.10",
+    "mongodb-memory-server": "^12.1.0",
     "mongoose": "^9.13.6"
   },
   "overrides": {
@@ -38,7 +39,6 @@
     "autocannon": "^9.0.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
-    "mongodb-memory-server": "^12.1.0",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.3"
   }
