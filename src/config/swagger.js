@@ -15,6 +15,10 @@ exports.options = {
     },
     servers: [
       {
+        url: '/',
+        description: 'Current server'
+      },
+      {
         url: 'http://localhost:3000',
         description: 'Development server'
       }
