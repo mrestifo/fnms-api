@@ -5,6 +5,7 @@ const mongoose = require('mongoose')
 const { config } = require('../config/env')
 const itemController = require('../controllers/itemcontroller')
 const authController = require('../controllers/authcontroller')
+const { version } = require('../../package.json')
 
 const itemBody = {
   type: 'object',
@@ -122,7 +123,7 @@ function routes(fastify, options = {}) {
     },
     async () => ({
       name: 'fnms-api',
-      version: '1.0.0',
+      version,
       docs: '/documentation',
       health: '/health',
       readiness: '/health/ready'

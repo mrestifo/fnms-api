@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 
 - Auth + API completeness: rotating refresh tokens with reuse detection
@@ -21,6 +23,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Login/register responses now include `refreshToken` and `user.role`;
+  `GET /items` returns a pagination envelope instead of a bare array.
 - `nodemon` moved to `devDependencies` (production installs stay lean).
 
 ### Fixed

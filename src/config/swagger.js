@@ -1,3 +1,5 @@
+const { version } = require('../../package.json')
+
 exports.options = {
   openapi: {
     openapi: '3.0.0',
@@ -5,7 +7,7 @@ exports.options = {
       title: 'fnms-api — Fastify, Node.js, MongoDB, Swagger',
       description:
         'A showcase API starter template. Clone it to build an API quickly when you need one.',
-      version: '1.0.0'
+      version
     },
     externalDocs: {
       url: 'https://swagger.io',

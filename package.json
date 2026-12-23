@@ -1,6 +1,6 @@
 {
   "name": "fnms-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A showcase Fastify + Node.js + MongoDB + Swagger API starter template \u2014 clone it to build an API quickly when you need one.",
   "engines": {
     "node": ">=20.19.0"
