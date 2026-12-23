@@ -1,5 +1,6 @@
-# One-click demo deploy (Render Blueprint). Set MONGODB_URI to a free
-# MongoDB Atlas cluster; JWT_SECRET is generated for you.
+# One-click live demo (Render Blueprint). DEMO_MODE runs an ephemeral
+# in-memory MongoDB seeded with sample items — data resets on restart.
+# For real data, remove DEMO_MODE and set MONGODB_URI to your cluster.
 services:
   - type: web
     name: fnms-api
@@ -15,5 +16,5 @@ services:
         generateValue: true
       - key: TRUST_PROXY
         value: 'true'
-      - key: MONGODB_URI
-        sync: false
+      - key: DEMO_MODE
+        value: 'true'

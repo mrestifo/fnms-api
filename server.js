@@ -10,13 +10,33 @@ async function start() {
   const fastify = await buildApp()
 
   try {
-    await mongoose.connect(config.mongodbUri, {
+    let mongodbUri = config.mongodbUri
+    if (process.env.DEMO_MODE === 'true') {
+      // Live-demo mode: ephemeral in-memory MongoDB, seeded with sample
+      // items. Data resets on restart — never use for real data.
+      const { MongoMemoryServer } = require('mongodb-memory-server')
+      const mongo = await MongoMemoryServer.create()
+      mongodbUri = mongo.getUri()
+      fastify.log.warn('DEMO_MODE: using ephemeral in-memory MongoDB')
+    }
+    await mongoose.connect(mongodbUri, {
       autoIndex: false,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       family: 4
     })
     fastify.log.info('MongoDB connected…')
+    if (process.env.DEMO_MODE === 'true') {
+      const Item = require('./src/models/item')
+      if ((await Item.countDocuments()) === 0) {
+        await Item.insertMany([
+          { title: 'Demo item one', age: 1 },
+          { title: 'Demo item two', age: 2 },
+          { title: 'Demo item three', age: 3 }
+        ])
+        fastify.log.info('DEMO_MODE: seeded 3 sample items')
+      }
+    }
 
     // Graceful shutdown: stop accepting connections, drain in-flight
     // requests, then close MongoDB. Force-exit if draining stalls.
